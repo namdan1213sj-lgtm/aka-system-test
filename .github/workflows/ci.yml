@@ -1,0 +1,41 @@
+name: AKA System CI - Automated Tests
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      test_group:
+        description: 'Chon nhom test muon chay (all hoac smoke)'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - smoke
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout source code
+        uses: actions/checkout@v4
+      - name: 2. Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+      - name: 3. Run Smoke Tests (group smoke)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group == 'smoke' }}
+        run: mvn test -Dgroups=smoke
+      - name: 4. Run All Tests
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_group == 'all' }}
+        run: mvn test
+      - name: 5. Upload Test Report to Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          retention-days: 14
