@@ -32,10 +32,13 @@ jobs:
       - name: 4. Run All Tests
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_group == 'all' }}
         run: mvn test
-      - name: 5. Upload Test Report to Artifacts
+      - name: 5. Upload Test Reports (JUnit, TestNG & Extent Report) to Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: target/surefire-reports/
+          path: |
+            target/surefire-reports/
+            target/testng-reports/
+            target/extent-report/
           retention-days: 14

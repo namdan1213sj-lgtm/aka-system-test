@@ -1,0 +1,79 @@
+====================================================================
+HUONG DAN CAC BUOC SU DUNG NHOM SMOKE TEST (JUNIT 5 + GITHUB ACTIONS)
+Du an: AKA System (c:\aka-system-ban-full)
+====================================================================
+
+1. SMOKE TEST LA GI?
+- La nhom test cot loi, chay nhanh de kiem tra cac chuc nang quan trong nhat
+  (dang nhap/dieu huong, gui email khoi phuc mat khau...) co hoat dong on dinh khong.
+- Hien tai trong du an da gan nhom smoke o 4 file:
+  + JUnit 5 (@Tag("smoke")): AuthControllerTest.java (6 test), EmailServiceImplTest.java (2 test)
+  + Selenium TestNG (groups = {"smoke"}): AuthUiTest.java (2 test), ContactCrudUiTest.java (1 test)
+  => Tong cong nhom smoke dang co 11 test (8 JUnit 5 + 3 Selenium UI).
+
+--------------------------------------------------------------------
+2. BUOC 1: GAN @Tag("smoke") CHO FILE TEST MUON CHAY SMOKE
+--------------------------------------------------------------------
+Mo file *Test.java trong Eclipse (hoac editor), them 2 cho:
+
+(1) Them dong import o phan dau file:
+    import org.junit.jupiter.api.Tag;
+
+(2) Gan @Tag("smoke"):
+    - Cach A - Gan cho CA CLASS (chay het cac ham @Test trong file):
+      @Tag("smoke")
+      class TenFileTest { ... }
+
+    - Cach B - Chi gan cho 1 HAM @Test cu the:
+      @Test
+      @Tag("smoke")
+      void tenHamTest() { ... }
+
+(3) Nho bam Ctrl + S de luu file.
+* Neu muon bo 1 file khoi nhom smoke: xoa dong @Tag("smoke") trong file do.
+
+--------------------------------------------------------------------
+3. BUOC 2: CHAY THU NHOM SMOKE TREN MAY TINH (POWERSHELL)
+--------------------------------------------------------------------
+Mo PowerShell va chay dung cac lenh sau:
+
+# Di chuyen vao dung thu muc du an (BAT BUOC):
+cd c:\aka-system-ban-full
+
+# Chay toan bo nhom smoke (JUnit 5 + Selenium mo trinh duyet Chrome that):
+& "C:\Program Files\NetBeans-25\netbeans\java\maven\bin\mvn.cmd" test -Dgroups=smoke
+
+# Chay nhom smoke o che do chay ngam khong hien cua so Chrome (headless):
+& "C:\Program Files\NetBeans-25\netbeans\java\maven\bin\mvn.cmd" test -Dgroups=smoke -Dheadless=true
+
+# Chi chay rieng smoke trong 1 file cu the (vi du EmailServiceImplTest):
+& "C:\Program Files\NetBeans-25\netbeans\java\maven\bin\mvn.cmd" test -Dtest=EmailServiceImplTest -Dgroups=smoke
+
+# Chay lai toan bo tat ca 56 test (51 JUnit 5 + 5 Selenium TestNG):
+& "C:\Program Files\NetBeans-25\netbeans\java\maven\bin\mvn.cmd" test -Dheadless=true
+
+--------------------------------------------------------------------
+4. BUOC 3: DAY THAY DOI LEN GITHUB (NEU CO SUA CODE)
+--------------------------------------------------------------------
+Trong PowerShell tai c:\aka-system-ban-full, chay lan luot:
+
+git add .
+git commit -m "Update smoke tag"
+git push
+
+--------------------------------------------------------------------
+5. BUOC 4: CHAY NHOM SMOKE TREN GITHUB ACTIONS
+--------------------------------------------------------------------
+1. Mo link repo: https://github.com/namdan1213sj-lgtm/aka-system-test
+2. Bam tab "Actions" tren thanh menu ngang.
+3. Nhin COT BEN TRAI, bam vao dong:
+   "AKA System CI - Automated Tests"
+4. Nhin BEN PHAI phia tren danh sach, bam nut: "Run workflow"
+5. O muc chon nhom test: doi tu "all" sang "smoke"
+6. Bam nut xanh "Run workflow".
+7. Doi ~30 giay (bam F5 neu can) cho den khi hien dau tick xanh.
+8. Bam vao lan chay do -> vao "build-and-test" -> mo buoc:
+   "3. Run Smoke Tests (group smoke)" de xem log PASS.
+9. Bam "Summary" o cot trai -> keo xuong cuoi trang muc "Artifacts"
+   -> bam "test-reports" de tai file bao cao ve may.
+====================================================================
